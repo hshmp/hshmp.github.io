@@ -51,39 +51,112 @@
       <canvas id="hero-canvas" aria-hidden="true"></canvas>
 
       <div class="hero-content">
-        <p class="hero-eyebrow">
-          <span class="eyebrow-line"></span>
-          Developer &amp; Data Scientist
-        </p>
-        <h1 class="hero-title">
-          Aarya<br />
-          <em>Vivek</em>
-        </h1>
-        <p class="hero-sub">
-          BSc Data Science · University of Melbourne<br />
-          Problem Solver · Communicator
-        </p>
-        <a href="#about" class="hero-cta">
-          <span>View work</span>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M8 2v12M2 8l6 6 6-6"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </a>
-      </div>
+        <div class="hero-copy">
+          <p class="hero-eyebrow">
+            <span class="eyebrow-line"></span>
+            Developer &amp; Data Scientist
+          </p>
+          <h1 class="hero-title">
+            Aarya<br />
+            <em>Vivek</em>
+          </h1>
+          <p class="hero-sub">
+            BSc Data Science · University of Melbourne<br />
+            Problem Solver · Communicator
+          </p>
+          <a href="#about" class="hero-cta">
+            <span>View work</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 2v12M2 8l6 6 6-6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </div>
 
-      <div class="hero-scroll-hint" aria-hidden="true">scroll</div>
+        <aside class="hero-side-panel" aria-label="Resume highlights">
+          <p class="hero-side-title">Summary</p>
+
+          <div class="hero-panel-facts">
+            <div class="hero-panel-fact">
+              <span class="hero-side-label">Location</span>
+              <span>Melbourne, VIC</span>
+            </div>
+            <div class="hero-panel-fact">
+              <span class="hero-side-label">Education</span>
+              <span>BSc Data Science, UniMelb</span>
+            </div>
+            <div class="hero-panel-fact">
+              <span class="hero-side-label">Certifications</span>
+              <span>PL-300 (900+) <br /> Databricks GenAI</span>
+            </div>
+            <div class="hero-panel-fact">
+              <span class="hero-side-label">Availability</span>
+              <span>Part-time Roles</span>
+            </div>
+          </div>
+
+          <ul class="hero-side-list">
+            <li>
+              <span class="hero-side-label">Data + AI</span>
+              <span>Built an end-to-end Databricks forecasting pipeline on live AEMO energy market data.</span>
+            </li>
+            <li>
+              <span class="hero-side-label">Algorithms</span>
+              <span>Ranked 11th in NZ Informatics Competition 2024. Qualified for 2025 NZOI Training Camp.</span>
+            </li>
+            <li>
+              <span class="hero-side-label">Tools</span>
+              <span>Databricks · Power BI · SQL · Python · Rust · TypeScript</span>
+            </li>
+          </ul>
+
+          <div class="hero-panel-links">
+            <a
+              href="https://github.com/hshmp"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              title="GitHub"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6 0-1.3-.5-2.4-1.3-3.2.1-.3.5-1.5-.1-3.2 0 0-1.1-.3-3.5 1.3-1-.3-2.1-.4-3.2-.4-1.1 0-2.2.1-3.2.4-2.4-1.6-3.5-1.3-3.5-1.3-.6 1.7-.2 2.9-.1 3.2-.8.9-1.3 2-1.3 3.2 0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2v3.5" />
+              </svg>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/aarya-vivekanandan-a92136212/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              title="LinkedIn"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="3" />
+                <path d="M8 11v5" />
+                <path d="M8 8v.01" />
+                <path d="M12 16v-5" />
+                <path d="M16 16v-3a2 2 0 0 0-4 0" />
+              </svg>
+            </a>
+            <a href="mailto:aarya.v.web@gmail.com" aria-label="Email" title="Email">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6l9-6" />
+              </svg>
+            </a>
+          </div>
+        </aside>
+      </div>
     </section>
 
     <section id="about" class="section section--dark">
@@ -186,6 +259,7 @@
               <li>Power BI</li>
               <li>SQL</li>
               <li>Python</li>
+              <li>Databricks</li>
             </ul>
           </article>
         </div>
