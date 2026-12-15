@@ -6,7 +6,7 @@
     <title>Aarya Vivekanandan</title>
     <meta
       name="description"
-      content="Developer and data scientist based in Melbourne."
+      content="Data science student at the University of Melbourne building systems software, data pipelines and interactive maths tools."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,8 +17,9 @@
     <link rel="stylesheet" href="index.css" />
   </head>
   <body>
-    <div id="cursor"></div>
-    <div id="cursor-ring"></div>
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div id="cursor" aria-hidden="true"></div>
+    <div id="cursor-ring" aria-hidden="true"><span class="cursor-label"></span></div>
 
     <div class="nav-mobile-menu" id="mobileMenu" aria-hidden="true">
       <a href="#about" class="mobile-nav-link" data-close>About</a>
@@ -32,10 +33,10 @@
         >hshmp<span class="accent-dot">.</span></a
       >
       <ul class="nav-links" role="list">
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="#about" class="roll"><span class="roll-inner" data-text="About">About</span></a></li>
+        <li><a href="#skills" class="roll"><span class="roll-inner" data-text="Skills">Skills</span></a></li>
+        <li><a href="#projects" class="roll"><span class="roll-inner" data-text="Projects">Projects</span></a></li>
+        <li><a href="#contact" class="roll"><span class="roll-inner" data-text="Contact">Contact</span></a></li>
       </ul>
       <button
         class="nav-hamburger"
@@ -52,17 +53,13 @@
 
       <div class="hero-content">
         <div class="hero-copy">
-          <p class="hero-eyebrow">
-            <span class="eyebrow-line"></span>
-            Developer &amp; Data Scientist
-          </p>
           <h1 class="hero-title">
             Aarya<br />
-            <em>Vivek</em>
+            <span class="accent">Vivek</span>
           </h1>
           <p class="hero-sub">
-            BSc Data Science · University of Melbourne<br />
-            Problem Solver · Communicator
+            Data science student at the University of Melbourne, building
+            systems software, data pipelines and interactive maths tools.
           </p>
           <a href="#about" class="hero-cta">
             <span>View work</span>
@@ -85,8 +82,6 @@
         </div>
 
         <aside class="hero-side-panel" aria-label="Resume highlights">
-          <p class="hero-side-title">Summary</p>
-
           <div class="hero-panel-facts">
             <div class="hero-panel-fact">
               <span class="hero-side-label">Location</span>
@@ -98,26 +93,26 @@
             </div>
             <div class="hero-panel-fact">
               <span class="hero-side-label">Certifications</span>
-              <span>PL-300 (900+) <br /> Databricks GenAI</span>
+              <span>Databricks GenAI Engineer<br />Power BI PL-300 (900+)</span>
             </div>
             <div class="hero-panel-fact">
               <span class="hero-side-label">Availability</span>
-              <span>Part-time Roles</span>
+              <span>Part-time roles</span>
             </div>
           </div>
 
           <ul class="hero-side-list">
             <li>
-              <span class="hero-side-label">Data + AI</span>
-              <span>Built an end-to-end Databricks forecasting pipeline on live AEMO energy market data.</span>
+              <span class="hero-side-label">Data and AI</span>
+              <span>Databricks lakehouse pipeline forecasting Victoria's electricity demand from live AEMO data.</span>
             </li>
             <li>
               <span class="hero-side-label">Algorithms</span>
-              <span>Ranked 11th in NZ Informatics Competition 2024. Qualified for 2025 NZOI Training Camp.</span>
+              <span>11th in the NZ Informatics Competition 2024. Best First Year at the Melbourne Uni Competitive Programming Club Championship.</span>
             </li>
             <li>
               <span class="hero-side-label">Tools</span>
-              <span>Databricks · Power BI · SQL · Python · Rust · TypeScript</span>
+              <span>Rust · C++ · Python · Dart · TypeScript · Databricks · Power BI</span>
             </li>
           </ul>
 
@@ -134,7 +129,7 @@
               </svg>
             </a>
             <a
-              href="https://www.linkedin.com/in/aarya-vivekanandan-a92136212/"
+              href="https://www.linkedin.com/in/aarya-vivek"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
@@ -146,6 +141,18 @@
                 <path d="M8 8v.01" />
                 <path d="M12 16v-5" />
                 <path d="M16 16v-3a2 2 0 0 0-4 0" />
+              </svg>
+            </a>
+            <a
+              href="https://www.youtube.com/@pihedron"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube"
+              title="YouTube"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="5" width="19" height="14" rx="4" />
+                <path d="M10 9.5v5l4.5-2.5z" />
               </svg>
             </a>
             <a href="mailto:aarya.v.web@gmail.com" aria-label="Email" title="Email">
@@ -161,26 +168,27 @@
 
     <section id="about" class="section section--dark">
       <div class="section-inner">
-        <p class="section-label"><span>01</span> About</p>
+        <h2 class="section-label reveal">About</h2>
 
         <div class="about-grid">
-          <h2 class="about-statement reveal">
-            I learn <em>fast</em> and write code that <em>performs</em>.
-          </h2>
+          <p class="about-statement" data-split="scrub">
+            I learn <span class="accent">fast</span> and write code that <span class="accent">performs</span>.
+          </p>
 
           <div class="about-col-left reveal reveal-d1">
             <p>
-              Studying data science at the University of Melbourne with a
-              background in competitive programming from the New Zealand
-              Olympiad in Informatics (NZOI). Comfortable with applying
-              algorithms and data structures in real-world projects.
+              I study data science at the University of Melbourne and came up
+              through competitive programming in the New Zealand Olympiad in
+              Informatics. Most of what I build sits where algorithms meet
+              real data: columnar engines, forecasting pipelines and
+              simulations.
             </p>
-            <br />
             <p>
-              Outside academics I build things: web applications at home,
-              particle simulations in Rust, and animations in TypeScript. I am
-              Microsoft Power BI and DataCamp SQL certified looking for
-              part-time work in data or software.
+              I also make maths and algorithms videos as
+              <a class="ink-link" href="https://www.youtube.com/@pihedron" target="_blank" rel="noopener noreferrer">Pihedron</a>
+              on YouTube, and I'm Education Officer for the university's
+              competitive programming club. I'm looking for part-time work in
+              data or software.
             </p>
           </div>
 
@@ -191,15 +199,15 @@
             </div>
             <div class="fact">
               <span class="fact-label">Degree</span>
-              <span class="fact-val">BSc · Data Science Major</span>
+              <span class="fact-val">BSc, Data Science major</span>
             </div>
             <div class="fact">
-              <span class="fact-label">Year</span>
-              <span class="fact-val">1st Year · Sem 1 2026</span>
+              <span class="fact-label">Club</span>
+              <span class="fact-val">Education Officer, Melbourne Uni CPC</span>
             </div>
             <div class="fact">
               <span class="fact-label">Certifications</span>
-              <span class="fact-val">Power BI · SQL Associate</span>
+              <span class="fact-val">Databricks GenAI · Power BI PL-300</span>
             </div>
             <div class="fact">
               <span class="fact-label">Availability</span>
@@ -212,19 +220,19 @@
 
     <section id="skills" class="section section--bg">
       <div class="section-inner">
-        <p class="section-label"><span>02</span> Skills</p>
+        <h2 class="section-label reveal">Skills</h2>
 
         <div class="marquee-wrap" aria-hidden="true">
           <div class="marquee-track"></div>
         </div>
 
         <div class="skills-grid">
-          <article class="skill-card reveal">
-            <p class="skill-num">01</p>
+          <article class="skill-card spotlight reveal">
             <h3>Algorithms &amp; Competitive Programming</h3>
             <p>
-              New Zealand Olympiad in Informatics camp trainee with experience
-              writing performant C++.
+              NZOI training camp trainee, 11th in the NZ Informatics
+              Competition 2024 and Best First Year at the Melbourne Uni
+              Competitive Programming Club Championship.
             </p>
             <ul class="tag-list" aria-label="Technologies">
               <li>C++</li>
@@ -232,34 +240,32 @@
             </ul>
           </article>
 
-          <article class="skill-card reveal reveal-d1">
-            <p class="skill-num">02</p>
+          <article class="skill-card spotlight reveal reveal-d1">
             <h3>Systems &amp; Web Engineering</h3>
             <p>
-              Can write full-stack web apps in TypeScript all the way to physics
-              simulations in Rust. Comfortable with both high-level and
-              low-level programming.
+              Video processing and terminal tools in Rust, a DataFrame engine
+              in Dart, and interactive maths tools in SvelteKit.
             </p>
             <ul class="tag-list" aria-label="Technologies">
               <li>Rust</li>
-              <li>TypeScript</li>
-              <li>Three.js</li>
-              <li>Node</li>
+              <li>C++</li>
+              <li>Dart</li>
+              <li>SvelteKit</li>
             </ul>
           </article>
 
-          <article class="skill-card reveal reveal-d2">
-            <p class="skill-num">03</p>
+          <article class="skill-card spotlight reveal reveal-d2">
             <h3>Data &amp; Analytics</h3>
             <p>
-              Microsoft Power BI certified. DataCamp SQL Associate certified.
-              Proficiency in Python used to automate data workflows.
+              Lakehouse pipelines on Databricks with Delta Lake, PySpark and
+              Unity Catalog. Analysis in Python, R and SQL, reported in
+              Power BI.
             </p>
             <ul class="tag-list" aria-label="Technologies">
+              <li>Databricks</li>
+              <li>PySpark</li>
               <li>Power BI</li>
               <li>SQL</li>
-              <li>Python</li>
-              <li>Databricks</li>
             </ul>
           </article>
         </div>
@@ -268,83 +274,148 @@
 
     <section id="projects" class="section section--dark">
       <div class="section-inner">
-        <p class="section-label"><span>03</span> Projects</p>
+        <h2 class="section-label reveal">Projects</h2>
 
         <ol class="projects-list" role="list">
           <li class="project-item reveal">
             <a
-              href="https://biosphere.pages.dev"
+              href="https://github.com/hshmp/vectored"
               target="_blank"
               rel="noopener noreferrer"
-              class="project-link"
+              class="project-link spotlight"
+              data-cursor="View"
             >
-              <span class="project-index">01</span>
               <div class="project-body">
-                <h3 class="project-name">Biosphere</h3>
+                <h3 class="project-name">Vectored</h3>
                 <p class="project-desc">
-                  Submitted a <strong>full-stack website</strong> for the Hack
-                  for Humanity 2025 hackathon that allows users to see nearby
-                  reports using geospatial queries in Firebase and post issues.
+                  A DataFrame library in Dart for real-time analytics and reactive
+                  interfaces. Columnar storage with SIMD operations, a segment
+                  tree for live range aggregations, and GROUP BY views that
+                  update lazily as data changes.
                 </p>
                 <ul class="tag-list" aria-label="Technologies">
-                  <li>Web</li>
-                  <li>Hackathon</li>
+                  <li>Dart</li>
+                  <li>SIMD</li>
+                  <li>Data structures</li>
                 </ul>
               </div>
-              <span class="project-arrow" aria-hidden="true">↗</span>
+              <span class="project-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
             </a>
           </li>
 
-          <li class="project-item reveal reveal-d2">
+          <li class="project-item reveal">
             <a
-              href="https://github.com/hshmp/ecom-data-analysis"
+              href="https://github.com/pihedron/fib"
               target="_blank"
               rel="noopener noreferrer"
-              class="project-link"
+              class="project-link spotlight"
+              data-cursor="View"
             >
-              <span class="project-index">02</span>
               <div class="project-body">
-                <h3 class="project-name">E-Commerce Data Analysis</h3>
+                <h3 class="project-name">Fib</h3>
                 <p class="project-desc">
-                  Developed an
-                  <strong>end-to-end analytics pipeline</strong> that loaded
-                  100k+ orders from the Olist Brazilian dataset via Python into
-                  PostgreSQL, performed SQL analysis on data, and visualised
-                  trends in a Power BI.
-                </p>
-                <ul class="tag-list" aria-label="Technologies">
-                  <li>Python</li>
-                  <li>PostgreSQL</li>
-                  <li>Power BI</li>
-                </ul>
-              </div>
-              <span class="project-arrow" aria-hidden="true">↗</span>
-            </a>
-          </li>
-
-          <li class="project-item reveal reveal-d3">
-            <a
-              href="https://github.com/hshmp/elastic-fractal"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="project-link"
-            >
-              <span class="project-index">03</span>
-              <div class="project-body">
-                <h3 class="project-name">Elastic Collision Fractal</h3>
-                <p class="project-desc">
-                  Built a physics simulation in Rust that plots a fractal using
-                  multithreading and allows users to design an animation by
-                  interpolating parameters which can then be exported as a video
-                  through FFMPEG.
+                  An arbitrary-precision Fibonacci calculator in Rust that computes
+                  the 20-millionth term in under a second, using fast doubling
+                  over Fibonacci and Lucas number pairs. Its explainer video has
+                  over 50k views on YouTube.
                 </p>
                 <ul class="tag-list" aria-label="Technologies">
                   <li>Rust</li>
                   <li>Algorithms</li>
-                  <li>FFMPEG</li>
                 </ul>
               </div>
-              <span class="project-arrow" aria-hidden="true">↗</span>
+              <span class="project-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+            </a>
+          </li>
+
+          <li class="project-item reveal">
+            <a
+              href="https://github.com/hshmp/energy-forecasting"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="project-link spotlight"
+              data-cursor="View"
+            >
+              <div class="project-body">
+                <h3 class="project-name">Energy Forecasting</h3>
+                <p class="project-desc">
+                  A Databricks lakehouse pipeline forecasting Victoria's
+                  electricity demand. It ingests 5-minute AEMO data into Delta
+                  tables, engineers lag and cyclic time features, trains an
+                  XGBoost model and feeds a Power BI dashboard.
+                </p>
+                <ul class="tag-list" aria-label="Technologies">
+                  <li>Databricks</li>
+                  <li>PySpark</li>
+                  <li>XGBoost</li>
+                  <li>Power BI</li>
+                </ul>
+              </div>
+              <span class="project-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+            </a>
+          </li>
+
+          <li class="project-item reveal">
+            <a
+              href="https://github.com/hshmp/ascii_stream"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="project-link spotlight"
+              data-cursor="View"
+            >
+              <div class="project-body">
+                <h3 class="project-name">ASCII Stream</h3>
+                <p class="project-desc">
+                  A terminal video player for the Windows console in Rust. Frames
+                  stream from ffmpeg and are drawn as 24-bit colour ASCII, with
+                  frame pacing, speed control and scrubbing.
+                </p>
+                <ul class="tag-list" aria-label="Technologies">
+                  <li>Rust</li>
+                  <li>FFmpeg</li>
+                  <li>Win32</li>
+                </ul>
+              </div>
+              <span class="project-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+            </a>
+          </li>
+
+          <li class="project-item reveal">
+            <a
+              href="https://igcsekit.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="project-link spotlight"
+              data-cursor="View"
+            >
+              <div class="project-body">
+                <h3 class="project-name">IGCSE Kit</h3>
+                <p class="project-desc">
+                  Interactive revision tools for the Cambridge IGCSE syllabus: a
+                  set theory visualiser, an in-browser pseudocode compiler, and
+                  logic gate and Punnett square simulators.
+                </p>
+                <ul class="tag-list" aria-label="Technologies">
+                  <li>SvelteKit</li>
+                  <li>TypeScript</li>
+                </ul>
+              </div>
+              <span class="project-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
             </a>
           </li>
         </ol>
@@ -353,10 +424,10 @@
 
     <section id="contact" class="section section--bg contact-section">
       <div class="section-inner">
-        <p class="section-label"><span>04</span> Contact</p>
-        <h2 class="contact-heading reveal">
+        <h2 class="section-label reveal">Contact</h2>
+        <h2 class="contact-heading" data-split="rise">
           Craft <br />
-          solutions <em>together</em>
+          solutions <span class="accent">together</span>
         </h2>
         <div class="contact-links reveal reveal-d1">
           <a
@@ -384,11 +455,34 @@
           </a>
           <a
             class="contact-btn"
-            href="https://www.linkedin.com/in/aarya-vivekanandan-a92136212/"
+            href="https://www.linkedin.com/in/aarya-vivek"
             target="_blank"
             rel="noopener"
           >
             <span>LinkedIn</span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2 12L12 2M12 2H4M12 2v8"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <a
+            class="contact-btn"
+            href="https://www.youtube.com/@pihedron"
+            target="_blank"
+            rel="noopener"
+          >
+            <span>YouTube</span>
             <svg
               width="14"
               height="14"
@@ -436,7 +530,8 @@
       {
         "imports": {
           "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/",
+          "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs"
         }
       }
     </script>

@@ -10,58 +10,82 @@ const $ = (q) => document.querySelector(q)
 /**
  * jQuery style function for convenience
  * @param {string} q CSS selector
+ * @param {ParentNode} root element to search inside
  * @returns {HTMLElement[]} `Array` instead of `NodeListOf`
  */
-const $$ = (q) => [...document.querySelectorAll(q)]
+const $$ = (q, root = document) => [...root.querySelectorAll(q)]
+
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
+const lerp = (a, b, t) => a + (b - a) * t
+
+const FINE_POINTER = window.matchMedia(
+  '(hover: hover) and (pointer: fine)',
+).matches
+
+// reveals only hide content once this runs, so a failed load still shows the page
+document.documentElement.classList.add('motion')
+
+/** scroll position and smoothed velocity in px per frame, updated by loop() */
+const scroll = { y: window.scrollY, velocity: 0 }
+
+/** callbacks run once per frame by loop(), after scroll is updated */
+const frameTasks = []
+
+let lenis = null
+let heroVisible = true
 
 function cursor() {
-  const CURSOR_FACTOR = 0.1
+  const RING_EASE = 0.3
 
   const dot = $('#cursor')
   const ring = $('#cursor-ring')
-  if (!dot || !ring) return
+  if (!dot || !ring || !FINE_POINTER) return
 
-  let hasPointer = false
-  window.addEventListener(
-    'pointermove',
-    () => {
-      hasPointer = true
-    },
-    { once: true },
-  )
+  // native cursor is hidden only from here on
+  const root = document.documentElement
+  root.classList.add('custom-cursor')
+  const label = ring.querySelector('.cursor-label')
 
   let mx = -200,
     my = -200
-  let rx = -200,
-    ry = -200
+  let rx = mx,
+    ry = my
 
-  const offset = `translate(-50%, -50%)` // top left -> center
-
-  window.addEventListener('mousemove', (e) => {
+  window.addEventListener('pointermove', (e) => {
     mx = e.clientX
     my = e.clientY
-    dot.style.transform = `translate(${mx}px, ${my}px) ${offset}`
+    dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`
+  })
+  root.addEventListener('mouseleave', () => root.classList.add('cursor-away'))
+  root.addEventListener('mouseenter', () => root.classList.remove('cursor-away'))
+
+  function setMode(mode, text) {
+    dot.dataset.mode = mode
+    ring.dataset.mode = mode
+    if (text) label.textContent = text // kept on exit so the label fades out intact
+  }
+
+  function modeFor(target) {
+    const labelled = target?.closest('[data-cursor]')
+    if (labelled) setMode('label', labelled.dataset.cursor)
+    else if (target?.closest('a, button, .skill-card')) setMode('hover')
+    else setMode('')
+  }
+  document.addEventListener('pointerover', (e) => modeFor(e.target))
+
+  // the page moves under a still pointer while scrolling, so pointerover never fires
+  frameTasks.push(() => {
+    if (Math.abs(scroll.velocity) < 0.1) return
+    modeFor(document.elementFromPoint(mx, my))
   })
 
   function tick() {
-    rx += (mx - rx) * CURSOR_FACTOR
-    ry += (my - ry) * CURSOR_FACTOR
-    ring.style.transform = `translate(${rx}px, ${ry}px) ${offset}`
+    rx = lerp(rx, mx, RING_EASE)
+    ry = lerp(ry, my, RING_EASE)
+    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`
     requestAnimationFrame(tick)
   }
   tick()
-
-  const hoverables = $$('a, button, .skill-card, .project-link')
-  hoverables.forEach((el) => {
-    el.addEventListener('mouseenter', () => {
-      dot.classList.add('cursor_hover')
-      ring.classList.add('ring_hover')
-    })
-    el.addEventListener('mouseleave', () => {
-      dot.classList.remove('cursor_hover')
-      ring.classList.remove('ring_hover')
-    })
-  })
 }
 
 function mobile() {
@@ -73,6 +97,7 @@ function mobile() {
     menu.classList.add('is-open')
     menu.removeAttribute('aria-hidden')
     btn.setAttribute('aria-expanded', 'true')
+    lenis?.stop()
     document.body.style.overflow = 'hidden'
   }
 
@@ -80,6 +105,7 @@ function mobile() {
     menu.classList.remove('is-open')
     menu.setAttribute('aria-hidden', 'true')
     btn.setAttribute('aria-expanded', 'false')
+    lenis?.start()
     document.body.style.overflow = ''
   }
 
@@ -97,15 +123,28 @@ function mobile() {
   })
 }
 
-function smooth() {
+async function smoothScroll() {
+  try {
+    const { default: Lenis } = await import('lenis')
+    // lenis turns itself off under reduced motion by default, the site wants motion for all
+    lenis = new Lenis({ autoRaf: true, lerp: 0.09, respectReducedMotion: false })
+  } catch {
+    // CDN unreachable, native scrolling still works
+  }
+}
+
+function anchors() {
+  const SCROLL_DURATION = 1.6
+
   $$('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', (e) => {
       const id = anchor.getAttribute('href')
-      if (id === '#') return
-      const target = $(id)
-      if (!target) return
+      const target = id === '#' ? 0 : $(id)
+      if (target === null) return
       e.preventDefault()
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      if (lenis) lenis.scrollTo(target, { duration: SCROLL_DURATION })
+      else if (target === 0) window.scrollTo({ top: 0, behavior: 'smooth' })
+      else target.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
   })
 }
@@ -114,7 +153,8 @@ function reveal() {
   const REVEAL_THRESHOLD = 0.1
   const REVEAL_BOTTOM_MARGIN = 48
 
-  const els = $$('.reveal')
+  $$('[data-split="rise"]').forEach(splitWords)
+  const els = $$('.reveal, [data-split="rise"]')
   if (!els.length) return
 
   const observer = new IntersectionObserver(
@@ -133,6 +173,408 @@ function reveal() {
   )
 
   els.forEach((el) => observer.observe(el))
+}
+
+/**
+ * Wraps every word of an element in `.word > .word-inner`, descending into nested
+ * elements like `.accent` so their styling is kept.
+ * @param {HTMLElement} el element to split in place
+ * @returns {HTMLElement[]} word wrappers in reading order
+ */
+function splitWords(el) {
+  const words = []
+  const walk = (node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        walk(child)
+        continue
+      }
+      if (child.nodeType !== Node.TEXT_NODE) continue
+      const frag = document.createDocumentFragment()
+      for (const part of child.textContent.split(/(\s+)/)) {
+        if (!part) continue
+        if (!part.trim()) {
+          frag.append(' ')
+          continue
+        }
+        const word = document.createElement('span')
+        const inner = document.createElement('span')
+        word.className = 'word'
+        inner.className = 'word-inner'
+        inner.textContent = part
+        inner.style.setProperty('--i', words.length) // stagger index
+        word.append(inner)
+        frag.append(word)
+        words.push(word)
+      }
+      child.replaceWith(frag)
+    }
+  }
+  walk(el)
+  return words
+}
+
+/**
+ * Splits the hero title into masked lines of characters for the intro.
+ * @returns {HTMLElement[]} character spans in reading order
+ */
+function heroTitle() {
+  const title = $('.hero-title')
+  if (!title) return []
+
+  // screen readers get the name once instead of letter by letter
+  title.setAttribute('aria-label', title.textContent.replace(/\s+/g, ' ').trim())
+
+  const lines = [[]]
+  for (const node of [...title.childNodes]) {
+    if (node.nodeName === 'BR') lines.push([])
+    else lines.at(-1).push(node)
+  }
+
+  const chars = []
+  const splitChars = (node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        splitChars(child)
+        continue
+      }
+      const text = child.textContent.trim()
+      const frag = document.createDocumentFragment()
+      for (const letter of text) {
+        const span = document.createElement('span')
+        span.className = 'char'
+        span.textContent = letter
+        span.style.setProperty('--i', chars.length) // stagger index
+        frag.append(span)
+        chars.push(span)
+      }
+      child.replaceWith(frag)
+    }
+  }
+
+  title.textContent = ''
+  for (const nodes of lines) {
+    const line = document.createElement('span')
+    line.className = 'line'
+    line.setAttribute('aria-hidden', 'true')
+    line.append(...nodes)
+    splitChars(line)
+    title.append(line)
+  }
+  title.classList.add('is-split')
+  return chars
+}
+
+/**
+ * Letters near the pointer swell in weight, using the variable font's wght axis.
+ * @param {HTMLElement[]} chars hero title characters
+ */
+function heroWeight(chars) {
+  const BASE_WEIGHT = 400
+  const MAX_WEIGHT = 820
+  const RADIUS = 300 // px from a letter's centre where it starts to swell
+  const WEIGHT_EASE = 0.14
+  const INTRO_MS = 2200 // letters are still rising before this
+
+  if (!FINE_POINTER || !chars.length) return
+
+  const weights = chars.map(() => BASE_WEIGHT)
+  let centres = []
+  let px = -9999,
+    py = -9999
+
+  // centres in page coordinates so scrolling does not need a remeasure
+  const measure = () => {
+    centres = chars.map((c) => {
+      const r = c.getBoundingClientRect()
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 + scroll.y }
+    })
+  }
+  setTimeout(measure, INTRO_MS)
+  window.addEventListener('resize', measure)
+  window.addEventListener('pointermove', (e) => {
+    px = e.clientX
+    py = e.clientY + scroll.y
+  })
+
+  frameTasks.push(() => {
+    if (!heroVisible || !centres.length) return
+    chars.forEach((c, i) => {
+      const d = Math.hypot(px - centres[i].x, py - centres[i].y)
+      const falloff = Math.max(0, 1 - d / RADIUS) ** 2
+      const target = BASE_WEIGHT + (MAX_WEIGHT - BASE_WEIGHT) * falloff
+      const next = lerp(weights[i], target, WEIGHT_EASE)
+      if (Math.abs(next - weights[i]) < 0.5) return
+      weights[i] = next
+      c.style.fontWeight = Math.round(next)
+    })
+  })
+}
+
+/** About statement words brighten one by one as it scrolls up the viewport. */
+function scrubStatement() {
+  const MIN_OPACITY = 0.18
+  const START = 0.85 // viewport fraction where the first word starts to light
+  const SPAN = 0.5 // viewport fraction scrolled until the last word is lit
+
+  const el = $('[data-split="scrub"]')
+  if (!el) return
+  const words = splitWords(el)
+
+  let top = 0
+  let height = 0
+  const measure = () => {
+    const r = el.getBoundingClientRect()
+    top = r.top + scroll.y
+    height = r.height
+  }
+  measure()
+  window.addEventListener('resize', measure)
+  window.addEventListener('load', measure)
+
+  let last = -1
+  frameTasks.push(() => {
+    const vh = window.innerHeight
+    const viewTop = top - scroll.y
+    if (viewTop > vh || viewTop + height < 0) return
+    const p = clamp((vh * START - viewTop) / (vh * SPAN), 0, 1)
+    if (p === last) return
+    last = p
+    words.forEach((w, i) => {
+      const o = clamp(MIN_OPACITY + (p * words.length - i) * (1 - MIN_OPACITY), MIN_OPACITY, 1)
+      w.style.setProperty('--o', o.toFixed(3))
+    })
+  })
+}
+
+/**
+ * Material ink ripple from the press point, grows while held and fades on release.
+ * Styling comes from `.ripple` in index.css.
+ */
+function ripple() {
+  const FADE_MS = 600 // a little over --dur-base
+
+  for (const host of $$('.hero-cta, .contact-btn, .hero-panel-links a')) {
+    host.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return
+      const box = host.getBoundingClientRect()
+      // reaches the farthest corner so the press covers the whole button
+      const radius = Math.hypot(
+        Math.max(e.clientX - box.left, box.right - e.clientX),
+        Math.max(e.clientY - box.top, box.bottom - e.clientY),
+      )
+      const ink = document.createElement('span')
+      ink.className = 'ripple'
+      ink.setAttribute('aria-hidden', 'true')
+      Object.assign(ink.style, {
+        width: `${radius * 2}px`,
+        height: `${radius * 2}px`,
+        left: `${e.clientX - box.left - radius}px`,
+        top: `${e.clientY - box.top - radius}px`,
+      })
+      host.append(ink)
+
+      const release = () => {
+        ink.classList.add('fading')
+        setTimeout(() => ink.remove(), FADE_MS)
+        window.removeEventListener('pointerup', release)
+        window.removeEventListener('pointercancel', release)
+      }
+      window.addEventListener('pointerup', release)
+      window.addEventListener('pointercancel', release)
+    })
+  }
+}
+
+function spotlight() {
+  for (const el of $$('.spotlight')) {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect()
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`)
+      el.style.setProperty('--my', `${e.clientY - r.top}px`)
+    })
+  }
+}
+
+/** Project rows wipe their panel in from the edge the pointer entered and out the edge it left. */
+function projectRows() {
+  for (const link of $$('.project-link')) {
+    const edge = (e) => {
+      const r = link.getBoundingClientRect()
+      return e.clientY < r.top + r.height / 2 ? 'top' : 'bottom'
+    }
+
+    link.addEventListener('pointerenter', (e) => {
+      // snap the collapsed panel to the entry edge before animating it open
+      link.style.setProperty('--wipe', '0s')
+      link.dataset.edge = edge(e)
+      getComputedStyle(link, '::before').clipPath // flush styles
+      link.style.removeProperty('--wipe')
+      link.classList.add('is-active')
+    })
+    link.addEventListener('pointerleave', (e) => {
+      link.dataset.edge = edge(e)
+      link.classList.remove('is-active')
+    })
+    link.addEventListener('focus', () => link.classList.add('is-active'))
+    link.addEventListener('blur', () => link.classList.remove('is-active'))
+  }
+}
+
+/** Logo letters shuffle then settle left to right on hover. */
+function scramble() {
+  const GLYPHS = 'abcdefghijklmnopqrstuvwxyz'
+  const FRAMES_PER_LETTER = 3
+
+  const logo = $('.nav-logo')
+  const text = logo?.firstChild
+  if (!text || text.nodeType !== Node.TEXT_NODE) return
+  const FINAL = text.textContent
+
+  let frame = null
+  logo.addEventListener('pointerenter', () => {
+    cancelAnimationFrame(frame)
+    let step = 0
+    const run = () => {
+      const settled = step++ / FRAMES_PER_LETTER
+      text.textContent = [...FINAL]
+        .map((c, i) =>
+          i < settled ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
+        )
+        .join('')
+      if (settled < FINAL.length) frame = requestAnimationFrame(run)
+      else text.textContent = FINAL
+    }
+    run()
+  })
+}
+
+function marquee() {
+  const BASE_SPEED = 0.6 // px per 60hz frame
+  const SCROLL_PUSH = 0.3 // extra speed per px of scroll velocity
+  const HOVER_SPEED = 0.15 // fraction of speed kept while hovered
+  const SPEED_EASE = 0.08
+  const FRAME_MS = 1000 / 60
+
+  const wrap = $('.marquee-wrap')
+  const track = $('.marquee-track')
+  if (!wrap || !track) return
+
+  const items = [
+    'Rust',
+    'C++',
+    'Python',
+    'Dart',
+    'TypeScript',
+    'SvelteKit',
+    'Databricks',
+    'PySpark',
+    'Power BI',
+    'SQL',
+    'R',
+  ]
+
+  function buildSet() {
+    return items
+      .map(
+        (item) =>
+          `<span class="marquee-item">${item}</span><span class="marquee-sep">·</span>`,
+      )
+      .join('')
+  }
+
+  track.innerHTML = buildSet() + buildSet()
+
+  let half = track.scrollWidth / 2
+  window.addEventListener('resize', () => (half = track.scrollWidth / 2))
+  document.fonts?.ready.then(() => (half = track.scrollWidth / 2))
+
+  let visible = false
+  new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(wrap)
+
+  let hovered = false
+  wrap.addEventListener('pointerenter', () => (hovered = true))
+  wrap.addEventListener('pointerleave', () => (hovered = false))
+
+  let x = 0
+  let dir = -1
+  let speed = BASE_SPEED
+  let last = performance.now()
+
+  frameTasks.push(() => {
+    const now = performance.now()
+    const dt = (now - last) / FRAME_MS
+    last = now
+    if (!visible) return
+
+    // scrolling up runs the belt backwards
+    if (Math.abs(scroll.velocity) > 0.5) dir = scroll.velocity > 0 ? -1 : 1
+    const target =
+      (BASE_SPEED + Math.abs(scroll.velocity) * SCROLL_PUSH) *
+      (hovered ? HOVER_SPEED : 1)
+    speed = lerp(speed, target, SPEED_EASE)
+
+    x += dir * speed * dt
+    if (x <= -half) x += half
+    if (x > 0) x -= half
+    track.style.transform = `translate3d(${x}px, 0, 0)`
+  })
+}
+
+/** One frame loop for everything tied to scroll position. */
+function loop() {
+  const VELOCITY_EASE = 0.2
+  const NAV_SHOW_Y = 120 // nav always shows above this scroll position
+  const NAV_DELTA = 2 // px moved in a frame before the nav reacts
+  const PARALLAX = 0.35
+  const CANVAS_ZOOM = 0.15
+
+  const bar = $('#scroll-progress')
+  const nav = $('#main-nav')
+  const hero = $('.hero')
+  const heroContent = $('.hero-content')
+  const canvas = $('#hero-canvas')
+
+  let heroHeight = hero?.offsetHeight ?? 0
+  let maxScroll = document.documentElement.scrollHeight - window.innerHeight
+  const measure = () => {
+    heroHeight = hero?.offsetHeight ?? 0
+    maxScroll = document.documentElement.scrollHeight - window.innerHeight
+  }
+  window.addEventListener('resize', measure)
+  window.addEventListener('load', measure)
+
+  let lastY = window.scrollY
+  let drawnY = -1
+
+  function frame() {
+    const y = window.scrollY
+    const delta = y - lastY
+    lastY = y
+    scroll.y = y
+    scroll.velocity = lerp(scroll.velocity, delta, VELOCITY_EASE)
+
+    if (y !== drawnY) {
+      drawnY = y
+      bar.style.transform = `scaleX(${maxScroll > 0 ? y / maxScroll : 0})`
+
+      if (y <= NAV_SHOW_Y || delta < -NAV_DELTA) nav.classList.remove('nav-hidden')
+      else if (delta > NAV_DELTA) nav.classList.add('nav-hidden')
+
+      // hero drifts down and fades while the canvas pushes in
+      if (heroHeight && y <= heroHeight) {
+        const p = y / heroHeight
+        heroContent.style.transform = `translate3d(0, ${y * PARALLAX}px, 0)`
+        heroContent.style.opacity = String(clamp(1 - p * 1.4, 0, 1))
+        canvas.style.transform = `scale(${1 + p * CANVAS_ZOOM})`
+        canvas.style.opacity = String(1 - p * 0.6)
+      }
+    }
+
+    for (const task of frameTasks) task()
+    requestAnimationFrame(frame)
+  }
+  frame()
 }
 
 function hero() {
@@ -438,11 +880,20 @@ function hero() {
     })
   }
 
+  const SCROLL_SPIN = 0.0015 // extra time per px of scroll velocity
+  const MAX_SPIN_BOOST = 0.04
+
   let time = 0
+  let running = false
 
   function tick() {
+    if (!heroVisible) {
+      running = false // resumed by the observer below
+      return
+    }
     requestAnimationFrame(tick)
-    time += DELTA
+    // belt spins up while the page is scrolled
+    time += DELTA + Math.min(Math.abs(scroll.velocity) * SCROLL_SPIN, MAX_SPIN_BOOST)
 
     targetCamX += (mouse.x * CAM_X_RANGE - targetCamX) * CAM_SPEED
     targetCamY += (-mouse.y * CAM_Y_RANGE - targetCamY) * CAM_SPEED
@@ -462,9 +913,8 @@ function hero() {
 
       c.mesh.position.set(x, y, z)
 
-      if (c.isLogo) {
-        // Sprites always face the camera and stay upright; no rotation applied.
-      } else {
+      // sprites always face the camera so only meshes spin
+      if (!c.isLogo) {
         c.mesh.rotation.x += c.spinSpeed.x * TIME_SCALE
         c.mesh.rotation.y += c.spinSpeed.y * TIME_SCALE
         c.mesh.rotation.z += c.spinSpeed.z * TIME_SCALE
@@ -487,43 +937,30 @@ function hero() {
     renderer.render(scene, camera)
   }
 
-  tick()
+  // stop rendering while the hero is scrolled out of view
+  new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting
+    if (heroVisible && !running) {
+      running = true
+      tick()
+    }
+  }).observe(canvas)
 }
 
-function marquee() {
-  const track = $('.marquee-track')
-  if (!track) return
-
-  const items = [
-    'Rust',
-    'TypeScript',
-    'Python',
-    'Databricks',
-    'Power BI',
-    'SQL',
-    'HTML',
-    'CSS',
-    'C++',
-    'C#',
-  ]
-
-  function buildSet() {
-    return items
-      .map(
-        (item) =>
-          `<span class="marquee-item">${item}</span><span class="marquee-sep">·</span>`,
-      )
-      .join('')
-  }
-
-  track.innerHTML = buildSet() + buildSet()
-}
 
 cursor()
 mobile()
-smooth()
+anchors()
 reveal()
-hero()
+scrubStatement()
+heroWeight(heroTitle())
+ripple()
+spotlight()
+projectRows()
+scramble()
 marquee()
+loop()
+hero()
+smoothScroll()
 
 // I once had a dream to be a web developer...
